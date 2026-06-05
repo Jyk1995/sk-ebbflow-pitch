@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stefan Kam — For Ebb & Flow Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:      #1a3319;
+      --coral:      #CF4928;
+      --warm-white: #F5F0EB;
+      --off-black:  #111410;
+      --ease-out:   cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    html { scroll-snap-type: y mandatory; overflow-y: scroll; height: 100%; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--green);
+      color: var(--warm-white);
+      height: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slide {
+      min-height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 80px 64px;
+    }
+
+    /* ——— Reveal ——— */
+    .r { opacity: 0; transform: translateY(20px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
+    .r.in { opacity: 1; transform: translateY(0); }
+
+    /* ——— Chrome ——— */
+    #prog {
+      position: fixed; bottom: 28px; right: 36px; z-index: 300;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.12em; color: rgba(245,240,235,0.4);
+      pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+    #dots {
+      position: fixed; right: 18px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 7px; z-index: 300;
+    }
+    .dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: rgba(245,240,235,0.25); cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .dot.on { background: var(--coral); transform: scale(1.6); }
+
+    /* ——— Shared type ——— */
+    .label {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--coral); margin-bottom: 36px;
+    }
+    .h-xl {
+      font-family: 'Fraunces', serif; font-weight: 900;
+      font-size: clamp(52px, 8.5vw, 108px);
+      letter-spacing: -0.038em; line-height: 0.9;
+    }
+    .h-lg {
+      font-family: 'Fraunces', serif; font-weight: 900;
+      font-size: clamp(38px, 5.5vw, 72px);
+      letter-spacing: -0.03em; line-height: 0.93;
+    }
+
+    /* ——— Photo placeholder ——— */
+    .ph {
+      background: rgba(245,240,235,0.04);
+      border: 1px dashed rgba(245,240,235,0.18);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 8px;
+    }
+    .ph-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 9px;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(245,240,235,0.28);
+    }
+    .ph-name {
+      font-family: 'Fraunces', serif; font-weight: 700; font-size: 16px;
+      color: rgba(245,240,235,0.2); letter-spacing: -0.01em;
+    }
+
+    /* ================================================================
+       SLIDE 1 — COVER
+    ================================================================ */
+    #s1 {
+      background: var(--off-black);
+      align-items: stretch;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+    }
+
+    .cover-left {
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 64px 88px;
+      position: relative; z-index: 2;
+      max-width: 680px;
+    }
+
+    .cover-right {
+      position: relative; width: clamp(300px, 38vw, 560px);
+      overflow: hidden; flex-shrink: 0;
+    }
+    .cover-right img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: 72% top;
+      display: block;
+    }
+    .cover-right::before {
+      content: '';
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to right, var(--off-black) 0%, transparent 28%),
+                  linear-gradient(to top, var(--off-black) 0%, transparent 20%);
+    }
+
+    .cover-blobs { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(100px); }
+    .b1 { width: 440px; height: 440px; background: rgba(207,73,40,0.08); top: -80px; left: 200px; animation: d1 16s ease-in-out infinite; }
+    .b2 { width: 280px; height: 280px; background: rgba(207,73,40,0.05); bottom: 60px; left: 40px; animation: d2 20s ease-in-out infinite; }
+    @keyframes d1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-25px) scale(1.07)} }
+    @keyframes d2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,-15px) scale(1.08)} }
+
+    .cover-eyebrow {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--coral); margin-bottom: 24px;
+      animation: fup 0.8s var(--ease-out) 0.3s both;
+    }
+    .cover-name {
+      font-family: 'Fraunces', serif; font-weight: 900;
+      font-size: clamp(82px, 14vw, 176px);
+      letter-spacing: -0.045em; line-height: 0.87;
+      color: var(--warm-white); margin-bottom: 22px;
+      animation: fup 0.9s var(--ease-out) 0.5s both;
+    }
+    .cover-name .acc { color: var(--coral); }
+    .cover-sub {
+      font-weight: 300; font-size: clamp(15px, 2vw, 24px);
+      color: rgba(245,240,235,0.52); margin-bottom: 40px;
+      animation: fup 0.9s var(--ease-out) 0.7s both;
+    }
+    .cover-rule {
+      width: 52px; height: 1px; background: var(--coral); margin-bottom: 26px;
+      animation: linein 0.7s var(--ease-out) 0.9s both;
+    }
+    .cover-tagline {
+      font-family: 'Fraunces', serif; font-style: italic; font-weight: 400;
+      font-size: clamp(17px, 2.2vw, 28px);
+      color: rgba(245,240,235,0.78); margin-bottom: 52px;
+      animation: fup 0.9s var(--ease-out) 1.1s both;
+    }
+    .cover-for {
+      font-family: 'JetBrains Mono', monospace; font-size: 9px;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: rgba(245,240,235,0.28);
+      animation: fin 1s var(--ease-out) 1.3s both;
+    }
+
+    .scroll-cue {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      animation: fin 1s var(--ease-out) 1.8s both; z-index: 2;
+    }
+    .scroll-line {
+      width: 1px; height: 36px;
+      background: linear-gradient(to bottom, var(--coral), transparent);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    .scroll-text {
+      font-family: 'JetBrains Mono', monospace; font-size: 9px;
+      letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245,240,235,0.28);
+    }
+
+    @keyframes fup  { from { opacity:0; transform:translateY(26px) } to { opacity:1; transform:translateY(0) } }
+    @keyframes fin  { from { opacity:0 } to { opacity:1 } }
+    @keyframes linein { from { width:0 } to { width:52px } }
+    @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:0.9} }
+
+    /* ================================================================
+       SLIDE 2 — THE ALIGNMENT
+    ================================================================ */
+    #s2 { background: var(--warm-white); color: var(--off-black); }
+
+    .brief-layout {
+      display: grid; grid-template-columns: 1fr 0.88fr; gap: 56px;
+      align-items: start; margin-top: 48px;
+    }
+    .brief-items { display: flex; flex-direction: column; }
+    .bi {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 20px 0; border-bottom: 1px solid rgba(26,20,16,0.07);
+    }
+    .bi:first-child { border-top: 1px solid rgba(26,20,16,0.07); }
+    .bi-dash { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--coral); padding-top: 3px; flex-shrink: 0; }
+    .bi-text { font-size: 16px; line-height: 1.55; color: var(--off-black); }
+    .bi-text strong { font-weight: 600; }
+    .brief-note {
+      margin-top: 32px;
+      font-family: 'Fraunces', serif; font-style: italic; font-size: 16px;
+      color: rgba(26,20,16,0.38);
+    }
+
+    .kiln-card { position: relative; overflow: hidden; min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .kiln-img {
+      position: absolute; inset: 0;
+      background-image: url('https://jyk1995.github.io/sk-athens-pitch/img/Screenshot_2026-06-03_at_5.26.14_PM.png');
+      background-size: cover; background-position: center 20%;
+    }
+    .kiln-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(17,20,16,0.93) 0%, rgba(17,20,16,0.55) 50%, rgba(17,20,16,0.2) 100%);
+    }
+    .kiln-content { position: relative; z-index: 1; padding: 28px; }
+    .kiln-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(245,240,235,0.42); margin-bottom: 10px; }
+    .kiln-name { font-family: 'Fraunces', serif; font-weight: 900; font-size: 32px; letter-spacing: -0.025em; color: var(--warm-white); margin-bottom: 5px; }
+    .kiln-loc { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--coral); letter-spacing: 0.1em; margin-bottom: 14px; }
+    .kiln-body { font-size: 12px; color: rgba(245,240,235,0.62); line-height: 1.7; margin-bottom: 16px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.06em; padding: 3px 8px; border: 1px solid rgba(207,73,40,0.4); color: var(--coral); }
+
+    /* ================================================================
+       SLIDE 3 — BACKGROUND
+    ================================================================ */
+    #s3 { background: #0e1310; padding: 0; }
+
+    .bg-split { display: grid; grid-template-columns: 1.1fr 0.9fr; min-height: 100dvh; }
+    .bg-left { padding: 80px 56px 80px 64px; display: flex; flex-direction: column; justify-content: center; }
+    .bg-right { position: relative; overflow: hidden; }
+
+    .bg-photo {
+      position: absolute; inset: 0;
+      background-image: url('https://jyk1995.github.io/sk-athens-pitch/img/training-3512.jpg');
+      background-size: cover; background-position: center 15%;
+    }
+    .bg-photo::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to right, rgba(14,19,16,0.65) 0%, transparent 40%),
+                  linear-gradient(to top, rgba(14,19,16,0.8) 0%, transparent 55%);
+    }
+    .bg-quote-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+      padding: 32px;
+      background: linear-gradient(to top, rgba(14,19,16,0.92) 0%, transparent 100%);
+    }
+    .q-text {
+      font-family: 'Fraunces', serif; font-style: italic;
+      font-size: clamp(15px, 1.8vw, 21px); line-height: 1.45;
+      color: var(--warm-white); margin-bottom: 10px;
+      border-left: 2px solid var(--coral); padding-left: 16px;
+    }
+    .q-sub { font-size: 12px; color: rgba(245,240,235,0.42); line-height: 1.6; padding-left: 18px; }
+
+    .kitchens { display: flex; flex-direction: column; margin-top: 28px; }
+    .kr { display: flex; justify-content: space-between; align-items: baseline; padding: 13px 0; border-bottom: 1px solid rgba(245,240,235,0.07); }
+    .kr:first-child { border-top: 1px solid rgba(245,240,235,0.07); }
+    .k-name { font-size: 14px; font-weight: 500; color: var(--warm-white); }
+    .k-right { display: flex; align-items: center; gap: 14px; }
+    .k-loc { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(245,240,235,0.32); }
+    .k-stars { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--coral); }
+
+    .style-badge {
+      margin-top: 28px; padding: 14px 16px;
+      background: rgba(207,73,40,0.1); border-left: 2px solid var(--coral);
+    }
+    .style-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(245,240,235,0.4); margin-bottom: 5px; }
+    .style-val { font-size: 14px; font-weight: 500; color: var(--warm-white); }
+
+    /* ================================================================
+       SLIDE 4 — SOMMA
+    ================================================================ */
+    #s4 { background: var(--green); padding: 0; }
+
+    .somma-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100dvh; }
+    .somma-left { padding: 80px 52px 80px 64px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+    .somma-right { position: relative; overflow: hidden; }
+
+    .somma-photo {
+      position: absolute; inset: 0;
+      background-image: url('https://jyk1995.github.io/sk-athens-pitch/img/somma-3863.jpg');
+      background-size: cover; background-position: center 40%;
+    }
+    .somma-photo::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to right, rgba(26,51,25,0.55) 0%, transparent 30%);
+    }
+
+    .somma-stats {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
+      background: rgba(17,20,16,0.88); backdrop-filter: blur(6px);
+      display: grid; grid-template-columns: repeat(3,1fr);
+      border-top: 1px solid rgba(245,240,235,0.06);
+    }
+    .ss { padding: 18px 20px; border-right: 1px solid rgba(245,240,235,0.06); }
+    .ss:last-child { border-right: none; }
+    .ss-l { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(245,240,235,0.3); margin-bottom: 4px; }
+    .ss-v { font-family: 'Fraunces', serif; font-weight: 700; font-size: 15px; color: var(--warm-white); }
+
+    .role-block { margin-bottom: 22px; }
+    .role-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(245,240,235,0.32); margin-bottom: 5px; }
+    .role-val { font-size: 12px; font-weight: 600; color: var(--coral); letter-spacing: 0.04em; }
+
+    .award-list { display: flex; flex-direction: column; gap: 9px; margin-top: 22px; }
+    .ar { display: flex; gap: 10px; align-items: flex-start; }
+    .ar-pip { width: 5px; height: 5px; border-radius: 50%; background: var(--coral); flex-shrink: 0; margin-top: 7px; }
+    .ar-text { font-size: 12px; color: rgba(245,240,235,0.62); line-height: 1.5; }
+    .ar-text strong { color: var(--warm-white); font-weight: 600; }
+
+    /* ================================================================
+       SLIDE 5 — KID + DINNER CLUB
+    ================================================================ */
+    #s5 { background: var(--warm-white); color: var(--off-black); }
+
+    .split5 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 44px; border-top: 1px solid rgba(26,20,16,0.08); }
+    .col5 { padding: 0 40px 0 0; }
+    .col5:last-child { padding: 0 0 0 40px; border-left: 1px solid rgba(26,20,16,0.08); }
+
+    .col-img { height: 200px; overflow: hidden; position: relative; margin-bottom: 28px; }
+    .col-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+    .col-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(245,240,235,1) 0%, transparent 50%); }
+
+    .sc-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--coral); margin-bottom: 10px; }
+    .sc-title { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(24px, 3vw, 38px); letter-spacing: -0.025em; line-height: 1; color: var(--off-black); margin-bottom: 5px; }
+    .sc-loc { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(26,20,16,0.32); letter-spacing: 0.1em; margin-bottom: 18px; }
+    .sc-body { font-size: 13px; line-height: 1.72; color: rgba(26,20,16,0.58); margin-bottom: 18px; }
+    .sc-pull { font-family: 'Fraunces', serif; font-style: italic; font-size: 14px; color: var(--off-black); border-left: 2px solid var(--coral); padding-left: 12px; line-height: 1.5; }
+
+    /* ================================================================
+       SLIDE 6 — GLOBAL PORTFOLIO
+    ================================================================ */
+    #s6 { background: var(--off-black); }
+
+    .portfolio-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px;
+      background: rgba(245,240,235,0.05); margin-top: 44px;
+    }
+    .pc { position: relative; overflow: hidden; min-height: 360px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .pc-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 0.6s var(--ease-out); }
+    .pc:hover .pc-bg { transform: scale(1.04); }
+    .pc-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(14,19,16,0.92) 0%, rgba(14,19,16,0.45) 55%, rgba(14,19,16,0.1) 100%); }
+    .pc-content { position: relative; z-index: 1; padding: 24px; }
+    .pc-num { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.18em; color: rgba(245,240,235,0.25); margin-bottom: 12px; }
+    .pc-title { font-family: 'Fraunces', serif; font-weight: 900; font-size: 24px; letter-spacing: -0.02em; color: var(--warm-white); margin-bottom: 4px; }
+    .pc-loc { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--coral); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; }
+    .pc-body { font-size: 12px; color: rgba(245,240,235,0.58); line-height: 1.65; }
+
+    /* ================================================================
+       SLIDE 7 — BRAND COLLABORATIONS
+    ================================================================ */
+    #s7b { background: #0a0d09; }
+
+    .brands-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: start;
+      margin-top: 48px;
+    }
+
+    .collab-card {
+      position: relative; overflow: hidden;
+      min-height: 280px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .collab-card-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+    }
+    .collab-card-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,13,9,0.95) 0%, rgba(10,13,9,0.4) 60%, transparent 100%);
+    }
+    .collab-content {
+      position: relative; z-index: 1; padding: 20px;
+    }
+    .collab-brand {
+      font-family: 'Fraunces', serif; font-weight: 900; font-size: 32px;
+      letter-spacing: -0.02em; text-transform: none;
+      color: var(--warm-white); margin-bottom: 6px;
+    }
+    .collab-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--coral); margin-bottom: 8px;
+    }
+    .collab-desc {
+      font-size: 12px; color: rgba(245,240,235,0.55); line-height: 1.65;
+    }
+
+    /* Marquee */
+    .marquee-outer {
+      overflow: hidden;
+      border-top: 1px solid rgba(245,240,235,0.07);
+      border-bottom: 1px solid rgba(245,240,235,0.07);
+      padding: 18px 0;
+      margin-top: 44px;
+    }
+    .marquee-inner {
+      display: flex; gap: 0;
+    }
+    .marquee-track {
+      display: flex; gap: 0; flex-shrink: 0;
+      animation: marquee-scroll 28s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .brand-item {
+      display: flex; align-items: center; gap: 0; white-space: nowrap;
+    }
+    .brand-name {
+      font-family: 'Fraunces', serif; font-weight: 400;
+      font-size: clamp(20px, 2.5vw, 28px);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(245,240,235,0.55);
+      padding: 0 36px;
+      transition: color 0.2s;
+    }
+    .brand-name:hover { color: var(--warm-white); }
+    .brand-sep {
+      color: var(--coral); font-size: 10px;
+      flex-shrink: 0; opacity: 0.6;
+    }
+
+    @keyframes marquee-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ================================================================
+       SLIDE 8 — WHY ME
+    ================================================================ */
+    #s7 { background: var(--green); }
+
+    .why-list { display: flex; flex-direction: column; margin-top: 44px; }
+    .wr { display: grid; grid-template-columns: 48px 1fr; gap: 24px; padding: 32px 0; border-bottom: 1px solid rgba(245,240,235,0.07); align-items: start; }
+    .wr:first-child { border-top: 1px solid rgba(245,240,235,0.07); }
+    .w-num { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--coral); letter-spacing: 0.08em; padding-top: 5px; }
+    .w-title { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(20px, 2.6vw, 30px); letter-spacing: -0.02em; color: var(--warm-white); margin-bottom: 10px; }
+    .w-body { font-size: 14px; color: rgba(245,240,235,0.58); line-height: 1.72; max-width: 62ch; }
+
+    /* ================================================================
+       SLIDE 9 — THE OPEN DOOR
+    ================================================================ */
+    #s8 { background: var(--off-black); }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2px;
+      background: rgba(245,240,235,0.06);
+      margin-top: 40px;
+    }
+    .scope-card {
+      background: var(--off-black);
+      padding: 28px 24px;
+      display: flex; flex-direction: column; gap: 16px;
+      border-top: 2px solid rgba(245,240,235,0.1);
+    }
+    .scope-card--mid { border-top-color: rgba(207,73,40,0.4); }
+    .scope-card--top { border-top-color: var(--coral); }
+
+    .scope-num { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.2em; color: var(--coral); margin-bottom: 4px; }
+    .scope-name { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(18px, 2vw, 26px); letter-spacing: -0.02em; line-height: 1; color: var(--warm-white); margin-bottom: 4px; }
+    .scope-sub { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: rgba(245,240,235,0.35); text-transform: uppercase; }
+
+    .scope-list { list-style: none; display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 0; }
+    .scope-list li { font-size: 12px; color: rgba(245,240,235,0.58); line-height: 1.5; padding-left: 14px; position: relative; }
+    .scope-list li::before { content: '—'; position: absolute; left: 0; color: rgba(245,240,235,0.25); }
+
+    .scope-note { font-size: 11px; color: rgba(245,240,235,0.3); line-height: 1.6; font-style: italic; }
+
+    .scope-extras {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0;
+      margin-top: 2px; background: rgba(245,240,235,0.06);
+    }
+    .scope-extra-item {
+      background: rgba(26,20,16,0.6); padding: 16px 20px;
+      border-right: 1px solid rgba(245,240,235,0.06);
+    }
+    .scope-extra-item:last-child { border-right: none; }
+    .scope-extra-label { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(245,240,235,0.28); margin-bottom: 5px; }
+    .scope-extra-text { font-size: 12px; color: rgba(245,240,235,0.5); line-height: 1.55; }
+
+    /* ================================================================
+       RESPONSIVE
+    ================================================================ */
+    @media (max-width: 860px) {
+      .container { padding: 60px 24px; }
+      .brief-layout, .bg-split, .somma-split, .split5, .brands-layout, .scope-grid, .scope-extras { grid-template-columns: 1fr; }
+      .bg-split { display: flex; flex-direction: column; }
+      .bg-right { min-height: 260px; }
+      .somma-right { min-height: 280px; }
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .col5:last-child { padding: 32px 0 0; border-left: none; border-top: 1px solid rgba(26,20,16,0.08); }
+      .split5 { display: flex; flex-direction: column; }
+      .bg-left { padding: 60px 24px; }
+      .somma-left { padding: 60px 24px; }
+      #dots { display: none; }
+      .cover-name { font-size: 64px; }
+      #s1 { grid-template-columns: 1fr; }
+      .cover-right { display: none; }
+      .cover-left { padding: 0 24px 72px; max-width: 100%; }
+    }
+
+    @media print {
+      html { scroll-snap-type: none; }
+      .slide { page-break-after: always; min-height: 100vh; }
+      #prog, #dots, .scroll-cue { display: none; }
+      .r { opacity: 1 !important; transform: none !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blob, .scroll-line { animation: none; }
+      .r { transition: none; }
+      .cover-eyebrow,.cover-name,.cover-sub,.cover-rule,
+      .cover-tagline,.cover-for,.scroll-cue { animation:none; opacity:1; transform:none; }
+      .pc:hover .pc-bg { transform: none; }
+      .marquee-track { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="prog">1 / 9</div>
+<div id="dots">
+  <div class="dot on" data-i="0"></div>
+  <div class="dot" data-i="1"></div>
+  <div class="dot" data-i="2"></div>
+  <div class="dot" data-i="3"></div>
+  <div class="dot" data-i="4"></div>
+  <div class="dot" data-i="5"></div>
+  <div class="dot" data-i="6"></div>
+  <div class="dot" data-i="7"></div>
+  <div class="dot" data-i="8"></div>
+</div>
+
+<!-- ======== 01 COVER ======== -->
+<section class="slide" id="s1">
+  <div class="cover-blobs">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+  </div>
+
+  <div class="cover-left">
+    <p class="cover-eyebrow">Culinary Consultant</p>
+    <h1 class="cover-name">Stefan<br><span class="acc">Kam</span></h1>
+    <p class="cover-sub">Menu Development &amp; Concept Creation</p>
+    <div class="cover-rule"></div>
+    <p class="cover-tagline">Modern European cooking. Asian perspective.</p>
+    <p class="cover-for">For Ebb &amp; Flow Group — Portfolio 2026</p>
+  </div>
+
+  <div class="cover-right">
+    <img src="https://jyk1995.github.io/sk-athens-pitch/img/cover-3607.jpg" alt="Stefan Kam">
+  </div>
+
+  <div class="scroll-cue">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">scroll</span>
+  </div>
+</section>
+
+<!-- ======== 02 THE DINNER CLUB ======== -->
+<section class="slide" id="s2">
+  <div class="container">
+    <p class="label r" style="color:var(--coral);">02 — The Studio</p>
+    <h2 class="h-xl r" style="color:var(--off-black);">The Dinner<br>Club SG.</h2>
+
+    <div class="brief-layout">
+      <div>
+        <div class="brief-items">
+          <div class="bi r">
+            <span class="bi-dash">—</span>
+            <span class="bi-text"><strong>R&amp;D and menu development.</strong> Flavor profiles, menu architecture, and dish creation built around a brand and a market. From brief to table — with the culinary rigour of a Michelin kitchen.</span>
+          </div>
+          <div class="bi r">
+            <span class="bi-dash">—</span>
+            <span class="bi-text"><strong>Concept creation.</strong> Building restaurant and F&amp;B concepts from the ground up. Format, identity, ingredient direction, and the story that holds it all together.</span>
+          </div>
+          <div class="bi r">
+            <span class="bi-dash">—</span>
+            <span class="bi-text"><strong>Team training and kitchen flow.</strong> Working directly with your team — on the pass, in service, in prep. Better systems, sharper execution, and a kitchen that keeps improving after we leave.</span>
+          </div>
+          <div class="bi r">
+            <span class="bi-dash">—</span>
+            <span class="bi-text"><strong>Kitchen efficiency and F&amp;B advisory.</strong> Food cost, P&amp;L, manpower planning, supplier negotiation. The operational side most chefs ignore — and the reason most restaurants lose money they don't have to.</span>
+          </div>
+        </div>
+        <p class="brief-note r">Michelin-level thinking. Built for operators who can't afford mistakes.</p>
+      </div>
+
+      <div class="kiln-card r">
+        <div class="kiln-img"></div>
+        <div class="kiln-content">
+          <p class="kiln-eyebrow">The Studio</p>
+          <h3 class="kiln-name">The Dinner Club SG</h3>
+          <p class="kiln-loc">Singapore</p>
+          <p class="kiln-body">A creative culinary studio built around one idea — that great food and serious business thinking are not opposites. Supper clubs, private dining, brand collaborations, chef partnerships, and consulting for F&amp;B operators who want to get it right.</p>
+          <div class="tags">
+            <span class="tag">R&amp;D</span>
+            <span class="tag">Concept Creation</span>
+            <span class="tag">Kitchen Advisory</span>
+            <span class="tag">Private Dining</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== 03 BACKGROUND ======== -->
+<section class="slide" id="s3">
+  <div class="bg-split">
+    <div class="bg-left">
+      <p class="label r">03 — Background</p>
+      <h2 class="h-xl r" style="color:var(--warm-white);">The<br>Training.</h2>
+      <p class="r" style="font-size:13px;color:rgba(245,240,235,0.44);line-height:1.72;margin-top:12px;max-width:44ch;">Dutch. Indonesian and Chinese heritage. Trained across Europe's most demanding kitchens.</p>
+
+      <div class="kitchens">
+        <div class="kr r"><span class="k-name">Alchemist</span><div class="k-right"><span class="k-loc">Copenhagen</span><span class="k-stars">★★</span></div></div>
+        <div class="kr r"><span class="k-name">De Librije</span><div class="k-right"><span class="k-loc">Zwolle</span><span class="k-stars">★★★</span></div></div>
+        <div class="kr r"><span class="k-name">Bord'eau — Hotel De L'Europe</span><div class="k-right"><span class="k-loc">Amsterdam</span><span class="k-stars">★★</span></div></div>
+        <div class="kr r"><span class="k-name">Ciel Bleu — Okura Hotel</span><div class="k-right"><span class="k-loc">Amsterdam</span><span class="k-stars">★★</span></div></div>
+        <div class="kr r"><span class="k-name">La Rive — InterContinental Amstel</span><div class="k-right"><span class="k-loc">Amsterdam</span><span class="k-stars">★</span></div></div>
+        <div class="kr r"><span class="k-name">Table65</span><div class="k-right"><span class="k-loc">Singapore</span><span class="k-stars">★</span></div></div>
+        <div class="kr r"><span class="k-name">Ms. Maria &amp; Mr. Singh (Chef Gaggan Anand)</span><div class="k-right"><span class="k-loc">Singapore</span><span class="k-stars" style="color:rgba(245,240,235,0.18);">—</span></div></div>
+        <div class="kr r"><span class="k-name">Tippling Club</span><div class="k-right"><span class="k-loc">Singapore</span><span class="k-stars" style="color:rgba(245,240,235,0.18);">—</span></div></div>
+      </div>
+
+      <div class="style-badge r">
+        <p class="style-label">Cooking style today</p>
+        <p class="style-val">Modern European with a touch of Asian</p>
+      </div>
+    </div>
+
+    <div class="bg-right r">
+      <div class="bg-photo"></div>
+      <div class="bg-quote-overlay">
+        <p class="q-text">"Food should always taste amazing first. Balanced, layered, and honest."</p>
+        <p class="q-sub">He left the stars. Not because he failed. Because he remembered why he started.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== 04 SOMMA ======== -->
+<section class="slide" id="s4">
+  <div class="somma-split">
+    <div class="somma-left">
+      <p class="label r">04 — Featured Work</p>
+      <h2 class="h-xl r" style="color:var(--warm-white);margin-bottom:24px;">Somma<br>Singapore.</h2>
+
+      <div class="role-block r">
+        <p class="role-label">Role</p>
+        <p class="role-val">Head Chef &amp; R&amp;D — The Lo &amp; Behold Group</p>
+      </div>
+
+      <p class="r" style="font-size:13px;color:rgba(245,240,235,0.6);line-height:1.72;margin-bottom:22px;">Somma is a modern Italian fine dining restaurant at New Bahru. Stefan led the kitchen and R&amp;D — building a menu that reimagines Puglian cuisine without cliché. Team pedigree: Noma, Alchemist, The Fat Duck, Alain Ducasse, Gaggan. No safe nostalgia. Just conviction.</p>
+
+      <div class="award-list">
+        <div class="ar r"><div class="ar-pip"></div><p class="ar-text"><strong>Michelin Guide Singapore</strong></p></div>
+        <div class="ar r"><div class="ar-pip"></div><p class="ar-text"><strong>Tatler Best New Restaurant, Asia Pacific 2025</strong></p></div>
+        <div class="ar r"><div class="ar-pip"></div><p class="ar-text"><strong>Condé Nast Traveler Hot List</strong></p></div>
+        <div class="ar r"><div class="ar-pip"></div><p class="ar-text"><strong>Gambero Rosso — Three Forks</strong> (highest rating)</p></div>
+      </div>
+    </div>
+
+    <div class="somma-right r">
+      <div class="somma-photo"></div>
+      <div class="somma-stats">
+        <div class="ss"><p class="ss-l">Concept</p><p class="ss-v">Modern Italian</p></div>
+        <div class="ss"><p class="ss-l">Format</p><p class="ss-v">6-course</p></div>
+        <div class="ss"><p class="ss-l">Price</p><p class="ss-v">S$258++</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== 05 KID + DINNER CLUB ======== -->
+<section class="slide" id="s5">
+  <div class="container">
+    <p class="label r" style="color:var(--coral);">05 — Featured Work</p>
+    <h2 class="h-lg r" style="color:var(--off-black);">Two projects.<br>One throughline.</h2>
+
+    <div class="split5">
+      <div class="col5 r">
+        <div class="col-img">
+          <img src="https://jyk1995.github.io/sk-athens-pitch/img/kid-skewer.png" alt="KID Amsterdam — glazed skewer dish" loading="lazy">
+        </div>
+        <p class="sc-eyebrow">Amsterdam</p>
+        <h3 class="sc-title">KID Amsterdam</h3>
+        <p class="sc-loc">Amsterdam, Netherlands</p>
+        <p class="sc-body">Asian comfort food built from the ground up. Started as a guerrilla pop-up in a backyard during the pandemic. Scaled into a multi-location hotspot on obsessive flavor and community. Featured in Bart's Booklet, Amsterdam's definitive guide.</p>
+        <p class="sc-pull">The proof: Asian flavors, European city, a room full of people every single night.</p>
+      </div>
+
+      <div class="col5 r">
+        <div class="col-img">
+          <img src="https://jyk1995.github.io/sk-athens-pitch/img/dc-6.jpg" alt="The Dinner Club SG neon sign and wine bottles" loading="lazy">
+        </div>
+        <p class="sc-eyebrow">Singapore</p>
+        <h3 class="sc-title">The Dinner Club SG</h3>
+        <p class="sc-loc">Singapore</p>
+        <p class="sc-body">Stefan's creative culinary studio. Supper clubs, private dining, brand R&amp;D, chef collaborations. Michelin-level food, zero pretension. Featured in The Secret Ingredient: "This Michelin-starred chef honed his craft fusing European and Asian flavors."</p>
+        <p class="sc-pull">Strangers become friends. That's the point.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== 06 GLOBAL PORTFOLIO ======== -->
+<section class="slide" id="s6">
+  <div class="container">
+    <p class="label r">06 — Global Work</p>
+    <h2 class="h-lg r" style="color:var(--warm-white);">Four countries.<br>One approach.</h2>
+
+    <div class="portfolio-grid r">
+      <div class="pc">
+        <div class="pc-bg" style="background-image:url('https://images.squarespace-cdn.com/content/v1/65b72fbaba645b4f0ffa6917/97fdb5af-4e2f-437d-8021-0130fbe5e6e9/Bae%27s_Social+Media_Cocktail_R3+%281%29.jpg')"></div>
+        <div class="pc-overlay"></div>
+        <div class="pc-content">
+          <p class="pc-num">01</p>
+          <h3 class="pc-title">BAES Cocktail Club</h3>
+          <p class="pc-loc">Tanjong Pagar, Singapore</p>
+          <p class="pc-body">Korean-inspired cocktail bar and food concept. Full food menu: uni abalone kimbap, wagyu ssam, chilli crab tteokbokki. Cocktail program by Vijay Mudaliar of Native, Asia's 50 Best Bars. Featured in SilverKris, Singapore Airlines.</p>
+        </div>
+      </div>
+
+      <div class="pc">
+        <div class="pc-bg" style="background-image:url('https://jyk1995.github.io/sk-athens-pitch/img/noboru-crab.png');background-position:center 30%"></div>
+        <div class="pc-overlay"></div>
+        <div class="pc-content">
+          <p class="pc-num">02</p>
+          <h3 class="pc-title">Noboru</h3>
+          <p class="pc-loc">Ahmedabad, India</p>
+          <p class="pc-body">Authentic Japanese restaurant in a new market. Menu architecture for a cultural first. Open kitchen. All ingredients sourced directly from Japan.</p>
+        </div>
+      </div>
+
+      <div class="pc">
+        <div class="pc-bg" style="background-image:url('https://jyk1995.github.io/sk-athens-pitch/img/somma-pasta.jpg');background-position:center 70%"></div>
+        <div class="pc-overlay"></div>
+        <div class="pc-content">
+          <p class="pc-num">03</p>
+          <h3 class="pc-title">Bar Somma</h3>
+          <p class="pc-loc">New Bahru, Singapore</p>
+          <p class="pc-body">The bar beneath Somma. A 6.5-metre ceramic installation, 230 handmade tiles by Puglian artist. Puglian craft meets Singapore nightlife.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== 07 BRAND COLLABORATIONS ======== -->
+<section class="slide" id="s7b">
+
+  <div style="position:absolute;top:0;right:0;width:240px;height:340px;overflow:hidden;z-index:1;pointer-events:none;">
+    <img src="https://jyk1995.github.io/sk-athens-pitch/img/stefan-cover-final.jpg" alt="Stefan Kam"
+      style="width:100%;height:100%;object-fit:cover;object-position:72% top;display:block;">
+    <div style="position:absolute;inset:0;background:linear-gradient(to left,transparent 30%,#0a0d09 100%),linear-gradient(to top,#0a0d09 0%,transparent 30%);"></div>
+  </div>
+
+  <div class="container" style="position:relative;z-index:2;padding-right:260px;">
+    <p class="label r">07 — Brand Work</p>
+    <h2 class="h-lg r" style="color:var(--warm-white);">The table<br>they chose.</h2>
+    <p class="r" style="font-size:14px;color:rgba(245,240,235,0.45);line-height:1.7;margin-top:12px;max-width:58ch;">Stefan has created menus, led private dining experiences, and developed food concepts for some of the world's most recognized names — across fashion, spirits, watches, and lifestyle.</p>
+
+    <div class="brands-layout">
+      <div class="collab-card r">
+        <div class="collab-card-bg" style="background-image:url('https://jyk1995.github.io/sk-athens-pitch/img/heineken-donut.jpg');background-position:center 40%"></div>
+        <div class="collab-content">
+          <p class="collab-brand">Heineken</p>
+          <h3 class="collab-title">The Maltiverse</h3>
+          <p class="collab-desc">A commissioned 3-course menu and canapés built entirely around barley, cereal, yeast, and fermentation as thematic ingredients. Proof that Stefan can execute a structured creative brief for a global brand at the highest level.</p>
+        </div>
+      </div>
+
+      <div class="collab-card r">
+        <div class="collab-card-bg" style="background-image:url('https://jyk1995.github.io/sk-athens-pitch/img/hermes-2.jpg')"></div>
+        <div class="collab-content">
+          <p class="collab-brand">Hermès</p>
+          <h3 class="collab-title">Private Dining Experience</h3>
+          <p class="collab-desc">A curated dining experience for Hermès — a brand that accepts nothing less than the finest in every discipline. When they need a table, they call Stefan.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="marquee-outer r">
+      <div class="marquee-inner">
+        <div class="marquee-track" aria-hidden="true">
+          <div class="brand-item"><span class="brand-name">Heineken</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Hermès</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Gucci</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Louis Vuitton</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Prada</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Audemars Piguet</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Rolex</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Van Cleef &amp; Arpels</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Oatside</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Heineken</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Hermès</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Gucci</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Louis Vuitton</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Prada</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Audemars Piguet</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Rolex</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Van Cleef &amp; Arpels</span><span class="brand-sep">·</span></div>
+          <div class="brand-item"><span class="brand-name">Oatside</span><span class="brand-sep">·</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== 08 WHY ME ======== -->
+<section class="slide" id="s7">
+  <div class="container">
+    <p class="label r">08 — The Case</p>
+    <h2 class="h-lg r" style="color:var(--warm-white);">Why Stefan.<br>Why now.</h2>
+
+    <div class="why-list">
+      <div class="wr r">
+        <span class="w-num">01</span>
+        <div>
+          <h3 class="w-title">My cooking style already lives in your portfolio.</h3>
+          <p class="w-body">Modern European with a real Asian perspective. Willow is Asian contemporary fine dining. Somma was modern Italian built with serious craft. I cook in exactly the register your best kitchens respect — and I have the awards to show that it works.</p>
+        </div>
+      </div>
+      <div class="wr r">
+        <span class="w-num">02</span>
+        <div>
+          <h3 class="w-title">I have built across formats without losing my voice.</h3>
+          <p class="w-body">From a pandemic pop-up in Amsterdam to Michelin-recognized fine dining at Somma to a Korean cocktail bar concept at BAES. You operate Casa Vostra, Carlitos, Willow, and temper. under one roof. I understand how to shift registers and keep quality consistent across all of them.</p>
+        </div>
+      </div>
+      <div class="wr r">
+        <span class="w-num">03</span>
+        <div>
+          <h3 class="w-title">You won't need to bring me up to speed.</h3>
+          <p class="w-body">Alchemist, De Librije, Somma. When a project comes up and you call, I am not someone who needs onboarding. I already hold the bar at the level your group demands. We skip straight to the work that matters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== 09 THE OPEN DOOR ======== -->
+<section class="slide" id="s8">
+  <div class="container">
+    <p class="label r">09 — What We Do</p>
+    <h2 class="h-lg r" style="color:var(--warm-white);">Three ways<br>to work.</h2>
+
+    <div class="scope-grid r">
+
+      <div class="scope-card">
+        <div>
+          <p class="scope-num">01</p>
+          <h3 class="scope-name">Culinary<br>Consulting</h3>
+          <p class="scope-sub">For F&amp;B operators and brands</p>
+        </div>
+        <ul class="scope-list">
+          <li>Menu development and seasonal R&amp;D</li>
+          <li>Concept creation from brief to first service</li>
+          <li>Team training and kitchen flow optimization</li>
+          <li>Food cost, P&amp;L, and manpower planning</li>
+          <li>Systems that stop operators losing money they don't have to</li>
+        </ul>
+        <p class="scope-note">Michelin-level thinking built for the reality of running a restaurant.</p>
+      </div>
+
+      <div class="scope-card scope-card--mid">
+        <div>
+          <p class="scope-num">02</p>
+          <h3 class="scope-name">Collabs<br>&amp; Pop-ups</h3>
+          <p class="scope-sub">For chefs, brands, and creatives</p>
+        </div>
+        <ul class="scope-list">
+          <li>Chef-to-chef creative partnerships</li>
+          <li>Limited-run pop-up concepts and takeovers</li>
+          <li>Guest menus inside existing restaurants</li>
+          <li>Brand activations and curated food experiences</li>
+          <li>Cross-cultural menus that have a real point of view</li>
+        </ul>
+        <p class="scope-note">Stefan has executed collabs across five countries. He knows how to make them feel like an event, not an experiment.</p>
+      </div>
+
+      <div class="scope-card scope-card--top">
+        <div>
+          <p class="scope-num">03</p>
+          <h3 class="scope-name">Private Dining<br>&amp; Supper Clubs</h3>
+          <p class="scope-sub">For individuals and organizations</p>
+        </div>
+        <ul class="scope-list">
+          <li>The Dinner Club SG supper club format</li>
+          <li>Fully bespoke private dining experiences</li>
+          <li>Curated menus for luxury brands and corporate clients</li>
+          <li>Intimate tables where the food does the talking</li>
+          <li>Hermès, Gucci, Louis Vuitton, Rolex — they've all sat down</li>
+        </ul>
+        <p class="scope-note">Strangers become friends. That's the point.</p>
+      </div>
+
+    </div>
+
+    <div class="scope-extras r">
+      <div class="scope-extra-item">
+        <p class="scope-extra-label">The Studio</p>
+        <p class="scope-extra-text">The Dinner Club SG is Stefan's creative home — where every project starts and where the standards never drop.</p>
+      </div>
+      <div class="scope-extra-item">
+        <p class="scope-extra-label">Based in Singapore</p>
+        <p class="scope-extra-text">Available for projects in Singapore and internationally. Stefan has worked across Asia, Europe, and the Middle East.</p>
+      </div>
+      <div class="scope-extra-item">
+        <p class="scope-extra-label">Get in Touch</p>
+        <p class="scope-extra-text" style="color:var(--coral);">thedinnerclub.sg@gmail.com</p>
+        <p class="scope-extra-text" style="color:var(--coral);">WhatsApp +65 8022 6952</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  const slides  = Array.from(document.querySelectorAll('.slide'));
+  const reveals = document.querySelectorAll('.r');
+  const prog    = document.getElementById('prog');
+  const dotEls  = document.querySelectorAll('.dot');
+  const total   = slides.length;
+  let cur = 0;
+
+  slides.forEach(slide => {
+    slide.querySelectorAll('.r').forEach((el, i) => {
+      el.style.transitionDelay = (i * 70) + 'ms';
+    });
+  });
+
+  const revIO = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => revIO.observe(el));
+
+  const slideIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting && e.intersectionRatio >= 0.5) {
+        const idx = slides.indexOf(e.target);
+        if (idx < 0) return;
+        cur = idx;
+        prog.textContent = (idx + 1) + ' / ' + total;
+        dotEls.forEach((d, i) => d.classList.toggle('on', i === idx));
+      }
+    });
+  }, { threshold: 0.5 });
+  slides.forEach(s => slideIO.observe(s));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      slides[Math.min(cur + 1, total - 1)].scrollIntoView({ behavior: 'smooth' });
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      slides[Math.max(cur - 1, 0)].scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  dotEls.forEach((d, i) => {
+    d.addEventListener('click', () => slides[i].scrollIntoView({ behavior: 'smooth' }));
+  });
+})();
+</script>
+
+</body>
+</html>
